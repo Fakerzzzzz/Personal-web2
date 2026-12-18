@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Turn around</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Karla:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #3a1530;
+      --ink: #fbeef1;
+      --muted: #d9a9bb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Karla", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: env(safe-area-inset-top, 0) 28px env(safe-area-inset-bottom, 0);
+      overflow: hidden;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;              /* text stays above the petals */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-style: italic;
+      font-size: clamp(3rem, 15vw, 5.5rem);
+      line-height: 1.1;
+      opacity: 0;
+      animation: appear 1.4s ease 0.4s forwards;
+    }
+
+    .sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      opacity: 0;
+      animation: appear 1.2s ease 1.8s forwards;
+    }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Falling petals */
+    #petals {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      width: 14px;
+      height: 18px;
+      border-radius: 150% 0 150% 0;
+      opacity: 0.85;
+      animation-name: fall, sway;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: infinite, infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    @keyframes sway {
+      0%, 100% { margin-left: -18px; }
+      50%      { margin-left: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      h1, .sub { animation: none; opacity: 1; }
+      #petals { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="petals" aria-hidden="true"></div>
+
+  <main>
+    <h1>Now I have something to give to you</h1>
+    <p class="sub">Waittt</p>
+  </main>
+
+  <script>
+    var colors = ["#f2b8c6", "#e58aa3", "#c2415d", "#fbeef1"];
+    var box = document.getElementById("petals");
+
+    for (var n = 0; n < 22; n++) {
+      var p = document.createElement("span");
+      p.className = "petal";
+      p.style.left = Math.random() * 100 + "%";
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      var size = 0.7 + Math.random() * 0.9;
+      p.style.width = 14 * size + "px";
+      p.style.height = 18 * size + "px";
+      var fall = 7 + Math.random() * 7;
+      var sway = 2.5 + Math.random() * 2.5;
+      p.style.animationDuration = fall + "s, " + sway + "s";
+      p.style.animationDelay = (-Math.random() * fall) + "s, 0s";
+      box.appendChild(p);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>For you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Karla:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #3a1530;
+      --ink: #fbeef1;
+      --muted: #d9a9bb;
+      --seal: #c2415d;
+      --seal-dark: #8f2a42;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Karla", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: env(safe-area-inset-top, 0) 28px env(safe-area-inset-bottom, 0);
+      overflow: hidden;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    main {
+      width: 100%;
+      max-width: 460px;
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+    }
+
+    #line {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(1.9rem, 7.5vw, 2.7rem);
+      line-height: 1.3;
+      min-height: 4.2em;          /* keeps the layout steady between lines */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    #line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Last line is the question, so it gets italic */
+    #line.question { font-style: italic; }
+
+    .hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      height: 1.2em;
+    }
+    .hint.show { opacity: 1; }
+
+    .next {
+      display: none;
+      padding: 16px 34px;
+      border: 0;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, var(--seal), var(--seal-dark));
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1.05rem;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease;
+    }
+    .next.show { display: inline-block; animation: pop 0.6s ease both; }
+    .next:active { transform: scale(0.95); }
+    .next:focus-visible { outline: 3px solid var(--ink); outline-offset: 6px; }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Page fade when leaving */
+    body { transition: opacity 0.6s ease; }
+    body.leaving { opacity: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #line, .hint, body { transition: none; }
+      #line { transform: none; }
+      .next.show { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p id="line" aria-live="polite"></p>
+    <p class="hint" id="hint">tap anywhere</p>
+    <button class="next" id="next" type="button">One more thing</button>
+  </main>
+
+  <script>
+    // ====== EDIT YOUR CONFESSION HERE ======
+    // One line per item. Keep each line short. The last line is shown as the question.
+    var lines = [
+      "Hi AIMYYSS.",
+      "There's something I've wanted to tell you for a while.",
+      "Whenever I'm around you, I feel happy.",
+      "I like you, and I wanted you to know.",
+      "Would you give me a chance?"
+    ];
+    // =======================================
+
+    var line = document.getElementById("line");
+    var hint = document.getElementById("hint");
+    var next = document.getElementById("next");
+    var i = -1;
+    var busy = false;
+
+    function showLine() {
+      if (busy) return;
+      busy = true;
+      i++;
+
+      line.classList.remove("show");
+
+      setTimeout(function () {
+        line.textContent = lines[i];
+        var last = (i === lines.length - 1);
+        line.classList.toggle("question", last);
+        line.classList.add("show");
+
+        if (last) {
+          hint.classList.remove("show");
+          setTimeout(function () { next.classList.add("show"); }, 900);
+        } else {
+          setTimeout(function () { hint.classList.add("show"); }, 1200);
+        }
+        busy = false;
+      }, i === 0 ? 100 : 500);
+    }
+
+    document.body.addEventListener("click", function (e) {
+      if (e.target === next) return;
+      if (i >= lines.length - 1) return;   // stop tapping on the last line
+      hint.classList.remove("show");
+      showLine();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.key === " " || e.key === "Enter") && document.activeElement !== next && i < lines.length - 1) {
+        e.preventDefault();
+        hint.classList.remove("show");
+        showLine();
+      }
+    });
+
+    next.addEventListener("click", function () {
+      document.body.classList.add("leaving");
+      setTimeout(function () {
+        window.location.href = "reveal.html";
+      }, 600);
+    });
+
+    // Start with the first line automatically
+    showLine();
+  </script>
+</body>
+</html>
